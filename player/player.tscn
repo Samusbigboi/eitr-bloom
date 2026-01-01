@@ -1,0 +1,114 @@
+[gd_scene load_steps=11 format=3 uid="uid://cg4lgptdth5be"]
+
+[ext_resource type="Script" uid="uid://dlmq7q24id1xu" path="res://scripts/player.gd" id="1_oul6g"]
+[ext_resource type="Script" uid="uid://cyo6vc8sjnhyx" path="res://player/canvas_layer.gd" id="2_g1dw6"]
+[ext_resource type="PackedScene" uid="uid://b6hnqr7gd3rqu" path="res://player/fireball.tscn" id="2_hg6s5"]
+[ext_resource type="FontFile" uid="uid://droaea0am01wy" path="res://Menus/fonts/Faith Collapsing.ttf" id="3_rgyib"]
+[ext_resource type="Texture2D" uid="uid://cjnlyrh4i5n5h" path="res://HUD/hud-bg.png" id="4_g6k8r"]
+[ext_resource type="Texture2D" uid="uid://yw47hgfp8t2v" path="res://HUD/hud-fg.png" id="5_boad6"]
+[ext_resource type="Texture2D" uid="uid://uiw32gkk8d0g" path="res://HUD/hud-stamina.png" id="6_rgyib"]
+[ext_resource type="Texture2D" uid="uid://cdomsyak3ob6h" path="res://HUD/hud-bgbg.png" id="7_boad6"]
+[ext_resource type="Texture2D" uid="uid://c1wvs2g63j5dl" path="res://HUD/hud-mana.png" id="7_rgyib"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kqu6x"]
+radius = 0.4
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+script = ExtResource("1_oul6g")
+fireball_scene = ExtResource("2_hg6s5")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+script = ExtResource("2_g1dw6")
+
+[node name="Control" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HP" type="Label" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 73.0
+offset_top = 89.0
+offset_right = 294.0
+offset_bottom = 202.0
+theme_override_colors/font_color = Color(0.8867256, 0.6072642, 0.4785477, 1)
+theme_override_colors/font_shadow_color = Color(0.056382105, 0.010023716, 0.0021830634, 0.5137255)
+theme_override_fonts/font = ExtResource("3_rgyib")
+theme_override_font_sizes/font_size = 100
+uppercase = true
+
+[node name="MP" type="Label" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 1464.0
+offset_top = 70.0
+offset_right = 1685.0
+offset_bottom = 199.0
+theme_override_colors/font_color = Color(0.8867256, 0.6072642, 0.4785477, 1)
+theme_override_colors/font_shadow_color = Color(0.05490196, 0.011764706, 0.003921569, 1)
+theme_override_fonts/font = ExtResource("3_rgyib")
+theme_override_font_sizes/font_size = 100
+uppercase = true
+
+[node name="staminaBar" type="TextureProgressBar" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 69.00001
+offset_top = 191.0
+offset_right = 133.0
+offset_bottom = 255.0
+scale = Vector2(6.16, 0.31999934)
+texture_under = ExtResource("4_g6k8r")
+texture_over = ExtResource("5_boad6")
+texture_progress = ExtResource("6_rgyib")
+
+[node name="manaBar" type="TextureProgressBar" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 1460.0
+offset_top = 46.999996
+offset_right = 1524.0
+offset_bottom = 111.0
+scale = Vector2(6.16, 0.31999934)
+fill_mode = 1
+texture_under = ExtResource("4_g6k8r")
+texture_over = ExtResource("5_boad6")
+texture_progress = ExtResource("7_rgyib")
+
+[node name="HudBgbg" type="Sprite2D" parent="CanvasLayer/Control"]
+z_index = -1
+position = Vector2(274, 125.00001)
+scale = Vector2(6.399999, 2.6799994)
+texture = ExtResource("7_boad6")
+
+[node name="HudBgbg2" type="Sprite2D" parent="CanvasLayer/Control"]
+z_index = -1
+position = Vector2(1649.0001, 133)
+rotation = -3.1415927
+scale = Vector2(6.399999, 2.6799994)
+texture = ExtResource("7_boad6")
+
+[node name="SeeCast2" type="RayCast3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(4.9184, 0, 0, 0, -8.9834046e-08, -6.0145864, 0, 2.0551631, -2.6290593e-07, 0, 0.057542145, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_kqu6x")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7467215, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31799603, 0)
+fov = 50.8
+
+[node name="SpotLight3D" type="SpotLight3D" parent="Head"]
+light_color = Color(0.9764706, 0.8666667, 0.7490196, 1)
+spot_range = 10.516442
+spot_angle = 63.47484
+
+[node name="SeeCast" type="RayCast3D" parent="Head"]
+unique_name_in_owner = true
+transform = Transform3D(1.4670924, 0, 0, 0, -8.983404e-08, -1.3470093, 0, 2.055163, -5.8879646e-08, 0, 0, 0)
+
+[node name="SpellSpawn" type="Marker3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00044846535, -0.41807294)

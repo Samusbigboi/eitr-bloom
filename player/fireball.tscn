@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://b6hnqr7gd3rqu"]
+
+[ext_resource type="Script" uid="uid://cg7xqnm4sae3i" path="res://scripts/fireball.gd" id="1_pev22"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pev22"]
+albedo_color = Color(0.92156863, 0.17254902, 0, 0.6745098)
+metallic_specular = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_841cc"]
+material = SubResource("StandardMaterial3D_pev22")
+size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pev22"]
+
+[node name="fireball" type="Area3D"]
+script = ExtResource("1_pev22")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.6239655, 0, 0, 0, 1.6968449, 0, 0, 0, 1.7626204, 0, 0, 0)
+transparency = 0.5
+mesh = SubResource("BoxMesh_841cc")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1180491, 1.2306645, 0, -0.8873361, 0.88011646, 1.1590738, 0.7745092, -0.76820743, 1.3279222, 0, 0, 0)
+transparency = 0.5
+mesh = SubResource("BoxMesh_841cc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.3247931, 0, 0, 0, 0.33936903, 0, 0, 0, 0.3525241, 0, 0, 0)
+shape = SubResource("SphereShape3D_pev22")
+
+[node name="Timer" type="Timer" parent="."]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

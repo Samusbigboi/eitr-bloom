@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3 uid="uid://hrhawsf05yvg"]
+
+[ext_resource type="PackedScene" uid="uid://db3y1fttp65a4" path="res://environment/level 1/tileset-catacombs-32.glb" id="1_pywlj"]
+
+[node name="tileset-catacombs-32" instance=ExtResource("1_pywlj")]

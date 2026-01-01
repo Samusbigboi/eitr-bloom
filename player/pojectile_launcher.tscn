@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://d3f8nplr252f6"]
+
+[ext_resource type="Script" uid="uid://cflbvtpfepr4e" path="res://scripts/projectile_launcher.gd" id="1_0pw6c"]
+
+[node name="PojectileLauncher" type="Node3D"]
+script = ExtResource("1_0pw6c")

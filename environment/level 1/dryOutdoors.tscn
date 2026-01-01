@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3 uid="uid://terepu1he1oe"]
+
+[ext_resource type="PackedScene" uid="uid://dncu7emsfxqpx" path="res://environment/level 1/gridmap-assets.glb" id="1_t814v"]
+
+[node name="gridmap-assets" instance=ExtResource("1_t814v")]

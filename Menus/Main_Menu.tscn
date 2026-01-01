@@ -1,0 +1,246 @@
+[gd_scene load_steps=13 format=3 uid="uid://c57jllr88cn8i"]
+
+[ext_resource type="Script" uid="uid://byp8q4ai03dyr" path="res://scripts/main_menu.gd" id="1_g58hc"]
+[ext_resource type="Texture2D" uid="uid://b2j604pf0imwd" path="res://Menus/wallpaperflare.com_wallpaper.jpg" id="1_ns4o4"]
+[ext_resource type="FontFile" uid="uid://clg0pagk2wj1e" path="res://Menus/fonts/VIKING-N.TTF" id="2_g58hc"]
+[ext_resource type="Script" uid="uid://bcplp4movqk4h" path="res://scripts/audio_control.gd" id="4_jca3q"]
+[ext_resource type="Script" uid="uid://b065y57s8n6m8" path="res://scripts/fullscreen_control.gd" id="5_3ch0s"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jca3q"]
+texture = ExtResource("1_ns4o4")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6me7m"]
+bg_color = Color(0.24639091, 0.08883909, 0.054235876, 1)
+border_width_left = 5
+border_width_right = 5
+border_width_bottom = 10
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_size = 5
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ns4o4"]
+bg_color = Color(0.15140131, 0.14526048, 0.12333024, 1)
+border_width_left = 5
+border_width_right = 5
+border_width_bottom = 10
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_size = 5
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g58hc"]
+bg_color = Color(0.059169047, 0.056754716, 0.044166453, 1)
+border_width_left = 5
+border_width_right = 5
+border_width_bottom = 10
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_size = 5
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ns4o4"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_3ch0s"]
+color = Color(0.28646973, 0.17756969, 0.14342943, 1)
+thickness = 6
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_pexlp"]
+color = Color(0.627451, 0.42745098, 0.3647059, 1)
+thickness = 6
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_g58hc")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_jca3q")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="MainButtons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -527.0
+offset_top = 117.00006
+offset_right = -383.0
+offset_bottom = 275.00006
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.5199988, 1.24)
+theme_override_constants/separation = 10
+
+[node name="Start" type="Button" parent="MainButtons"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.45064908, 0.4506479, 0.4506483, 1)
+theme_override_colors/font_focus_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_6me7m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ns4o4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_g58hc")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ns4o4")
+text = "START"
+
+[node name="Options" type="Button" parent="MainButtons"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.45064908, 0.4506479, 0.4506483, 1)
+theme_override_colors/font_focus_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_6me7m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ns4o4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_g58hc")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ns4o4")
+text = "OPTIONS"
+
+[node name="Exit" type="Button" parent="MainButtons"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.45064908, 0.4506479, 0.4506483, 1)
+theme_override_colors/font_focus_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_6me7m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ns4o4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_g58hc")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ns4o4")
+text = "EXIT"
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 452.0
+offset_right = 951.0
+offset_bottom = 553.0
+theme_override_colors/font_color = Color(0.627451, 0.42745098, 0.3647059, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 100
+text = "EITR BLOOM"
+
+[node name="OptionsPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 589.0
+offset_right = 771.0
+offset_bottom = 936.0
+
+[node name="Label" type="Label" parent="OptionsPanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -231.0
+offset_right = 231.0
+offset_bottom = 53.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.627451, 0.42745098, 0.3647059, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 30
+text = "Options"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Back" type="Button" parent="OptionsPanel"]
+layout_mode = 0
+offset_left = 419.0
+offset_top = -17.0
+offset_right = 514.0
+offset_bottom = 31.0
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.45064908, 0.4506479, 0.4506483, 1)
+theme_override_colors/font_focus_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.4509804, 0.4509804, 0.4509804, 1)
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_6me7m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ns4o4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_g58hc")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ns4o4")
+text = "X"
+
+[node name="AudioControl" type="HSlider" parent="OptionsPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -135.5
+offset_top = -70.5
+offset_right = 135.5
+offset_bottom = -54.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/slider = SubResource("StyleBoxLine_3ch0s")
+theme_override_styles/grabber_area = SubResource("StyleBoxLine_pexlp")
+max_value = 1.0
+step = 0.05
+value = 1.0
+script = ExtResource("4_jca3q")
+audio_bus_name = "Music"
+
+[node name="FullscreenControl" type="CheckButton" parent="OptionsPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -131.0
+offset_top = -12.0
+offset_right = 137.0
+offset_bottom = 31.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_g58hc")
+theme_override_font_sizes/font_size = 20
+text = "FULLSCREEN"
+script = ExtResource("5_3ch0s")
+
+[connection signal="pressed" from="MainButtons/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="MainButtons/Options" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="MainButtons/Exit" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="OptionsPanel/Back" to="." method="_on_back_pressed"]
+[connection signal="value_changed" from="OptionsPanel/AudioControl" to="OptionsPanel/AudioControl" method="_on_value_changed"]
+[connection signal="toggled" from="OptionsPanel/FullscreenControl" to="OptionsPanel/FullscreenControl" method="_on_toggled"]
