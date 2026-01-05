@@ -1,10 +1,13 @@
 extends CharacterBody3D
 
-@export var WalkSpeed: float = 0.3
-@export var AttackReach: float = 2.5
-@export var AgroRange: float = 5.0
-@export var RotationSpeed: float = 2.0 # Increased for more responsive turning
-@export var FieldOfView: float = 120.0 # Degrees for enemy's vision
+@export var WalkSpeed: float = 1.0 # Slightly faster walk, but only after turning
+@export var AttackReach: float = 2.0 # Increased range
+@export var AgroRange: float = 8.0 # Increased range
+@export var RotationSpeed: float = 1.5 # Slower, deliberate turning
+@export var FieldOfView: float = 90.0 # Narrower FOV
+
+@export var max_hp: int = 100
+var current_hp: int
 
 @onready var navAgent: NavigationAgent3D = $NavigationAgent3D
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -15,18 +18,21 @@ enum State { IDLE, WANDERING, CHASING, ATTACKING, HURT, DEATH }
 var state: State = State.IDLE
 
 # State Timers
-var idle_wait_time: float = 5.0
+var idle_wait_time: float = 2.0
 var idle_timer_count: float = 0.0
 var lost_player_timer: float = 0.0
-const TIME_TO_LOSE_PLAYER: float = 3.0
+const TIME_TO_LOSE_PLAYER: float = 5.0
 
 var last_known_player_position: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	player = get_tree().get_nodes_in_group("player")[0]
+	current_hp = max_hp
+	
 	navAgent.set_avoidance_enabled(true)
 	navAgent.set_neighbor_distance(5.0)
-
+	navAgent.path_desired_distance = 1.0 # Stop closer to nodes
+	navAgent.target_desired_distance = 1.5
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -48,10 +54,24 @@ func _physics_process(delta: float) -> void:
 			
 	move_and_slide()
 
+# --- Public Methods ---
+
+func take_damage(amount: int):
+	if state == State.DEATH:
+		return
+		
+	current_hp -= amount
+	if current_hp <= 0:
+		_enter_state(State.DEATH)
+	else:
+		_enter_state(State.HURT)
+
 # --- State Logic ---
 
 func _state_idle(delta: float):
-	velocity = Vector3.ZERO
+	velocity.x = move_toward(velocity.x, 0, delta)
+	velocity.z = move_toward(velocity.z, 0, delta)
+	
 	if not animation_player.is_playing() or animation_player.current_animation != "idle":
 		animation_player.play("idle")
 	
@@ -60,13 +80,13 @@ func _state_idle(delta: float):
 		_enter_state(State.WANDERING)
 		return
 
-	# Check for player in 360 degrees (line-of-sight only)
+	# Check for player - Vision check
 	if global_position.distance_to(player.global_position) <= AgroRange:
 		if can_see_player(false):
 			_enter_state(State.CHASING)
 
 func _state_wandering(delta: float):
-	# Check for player in 360 degrees (line-of-sight only)
+	# Check for player - Vision check
 	if global_position.distance_to(player.global_position) <= AgroRange:
 		if can_see_player(false):
 			_enter_state(State.CHASING)
@@ -77,24 +97,13 @@ func _state_wandering(delta: float):
 		return
 
 	var target_pos = navAgent.get_next_path_position()
-	var direction = global_position.direction_to(target_pos)
-
-	if _rotate_towards(direction, delta):
-		animation_player.play("walk")
-		var desired_velocity = direction * WalkSpeed
-		navAgent.set_velocity(desired_velocity)
-		velocity = navAgent.get_velocity()
-	else:
-		animation_player.play("idle")
-		velocity = Vector3.ZERO
+	_move_kf_style(target_pos, delta)
 
 func _state_chasing(delta: float):
 	var distance_to_player = global_position.distance_to(player.global_position)
+	var is_visible = can_see_player(false) # Track player 360 degrees once chasing
 	
-	# Perception is 360 degrees, but requires line-of-sight and being within AgroRange
-	var is_player_perceived = distance_to_player <= AgroRange and can_see_player(false)
-
-	if is_player_perceived:
+	if distance_to_player <= AgroRange and is_visible:
 		last_known_player_position = player.global_position
 		lost_player_timer = 0.0
 	else:
@@ -104,58 +113,54 @@ func _state_chasing(delta: float):
 		_enter_state(State.IDLE)
 		return
 
-	# To attack, we must be close AND have them in our sights (FOV check enabled).
-	if distance_to_player <= AttackReach and can_see_player(true):
-		_enter_state(State.ATTACKING)
-		return
+	# Attack if close and strictly facing
+	if distance_to_player <= AttackReach:
+		# Strict facing check for attack initiation - Using 2D (XZ) to ignore height diffs
+		var dir_to_player_3d = global_position.direction_to(player.global_position)
+		var dir_to_player_2d = Vector3(dir_to_player_3d.x, 0, dir_to_player_3d.z).normalized()
+		var forward_2d = -global_transform.basis.z
+		forward_2d = Vector3(forward_2d.x, 0, forward_2d.z).normalized()
+		
+		# Relaxed angle: 0.9 is approx 25 degrees. 0.98 was too strict (~11 deg).
+		if forward_2d.dot(dir_to_player_2d) > 0.92: 
+			_enter_state(State.ATTACKING)
+			return
+		else:
+			# If close but not facing, we need to turn in place
+			_rotate_towards(dir_to_player_3d, delta)
+			velocity = Vector3.ZERO
+			if animation_player.current_animation != "walk":
+				animation_player.play("walk")
+			return
 
 	navAgent.target_position = last_known_player_position
-	var direction_to_target = global_position.direction_to(last_known_player_position)
-
-	if _rotate_towards(direction_to_target, delta):
-		animation_player.play("walk")
-		var next_nav_point = navAgent.get_next_path_position()
-		var desired_velocity = global_position.direction_to(next_nav_point) * WalkSpeed
-		navAgent.set_velocity(desired_velocity)
-		velocity = navAgent.get_velocity()
-	else:
-		animation_player.play("idle")
-		velocity = Vector3.ZERO
+	# Check if next point is reachable / not blocked by wall? 
+	# NavAgent handles pathing, but for "walking through walls" ensuring we rely on physics sliding.
+	var next_pos = navAgent.get_next_path_position()
+	_move_kf_style(next_pos, delta)
 
 
 func _state_attacking(delta: float):
 	velocity = Vector3.ZERO
-	var distance_to_player = global_position.distance_to(player.global_position)
-
-	# Exit condition: If player is out of range AND we are not in the middle of an attack, go back to chasing.
-	if distance_to_player > AttackReach:
-		if not (animation_player.is_playing() and animation_player.current_animation == "attack1"):
-			_enter_state(State.CHASING)
-			return
-
-	# If an attack is already happening, do nothing else (this locks rotation and logic).
-	if animation_player.is_playing() and animation_player.current_animation == "attack1":
+	
+	# If animation finished, decide next state
+	if not animation_player.is_playing():
+		_enter_state(State.CHASING)
 		return
-
-	# If we are here, no attack is playing. We should prepare for one.
-	# First, rotate towards the player.
-	var direction_to_player = global_position.direction_to(player.global_position)
-	if _rotate_towards(direction_to_player, delta):
-		# Once facing the player, start the attack.
-		animation_player.play("attack1")
-
 
 func _state_hurt(delta: float):
 	velocity = Vector3.ZERO
-	animation_player.play("hurt")
-	await animation_player.animation_finished
-	_enter_state(State.IDLE)
+	# Wait for animation to finish
+	if not animation_player.is_playing():
+		_enter_state(State.CHASING)
+
 
 func _state_death(delta: float):
 	velocity = Vector3.ZERO
-	animation_player.play("die")
-	await animation_player.animation_finished
-	queue_free()
+	if not animation_player.is_playing():
+		set_physics_process(false)
+		collision_layer = 0
+		collision_mask = 0
 
 # --- Helper Functions ---
 
@@ -166,50 +171,94 @@ func _enter_state(new_state: State):
 			idle_timer_count = 0.0
 			velocity = Vector3.ZERO
 			navAgent.set_velocity(Vector3.ZERO)
+			animation_player.play("idle")
 		State.WANDERING:
-			var target = _get_random_point_in_radius(3.0, 8.0)
+			var target = _get_random_point_in_radius(4.0, 10.0)
 			navAgent.target_position = target
+			animation_player.play("idle") # Will switch to walk when moving
 		State.CHASING:
 			lost_player_timer = 0.0
 		State.ATTACKING:
 			velocity = Vector3.ZERO
 			navAgent.set_velocity(Vector3.ZERO)
+			animation_player.play("attack1")
 		State.HURT:
-			pass
+			velocity = Vector3.ZERO
+			navAgent.set_velocity(Vector3.ZERO)
+			animation_player.stop() # Ensure we reset if needed
+			animation_player.play("hurt")
 		State.DEATH:
-			set_physics_process(false)
+			velocity = Vector3.ZERO
+			navAgent.set_velocity(Vector3.ZERO)
+			animation_player.play("death")
+
+
+func _move_kf_style(target_pos: Vector3, delta: float):
+	var dir_to_target = global_position.direction_to(target_pos)
+	
+	if _rotate_towards(dir_to_target, delta):
+		# Face check passed.
+		# Check for walls in front before moving (Simple Avoidance)
+		var space_state = get_world_3d().direct_space_state
+		# Raycast 1.0 meter forward
+		var forward = -global_transform.basis.z
+		var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.5, 0), global_position + Vector3(0, 0.5, 0) + forward * 1.5, 1, [self])
+		var result = space_state.intersect_ray(query)
+		
+		# Ignore player in wall check (don't stop if we hit player, let attack logic handle it)
+		if result.is_empty() or result.collider == player:
+			# Clear path, move
+			velocity = -global_transform.basis.z * WalkSpeed
+			animation_player.play("walk")
+		else:
+			# Wall detected! Stop or Slide? 
+			# For King's Field "clunky" feel, stopping or sliding along the wall manualy is better.
+			# But effectively, if we stop, we might get stuck.
+			# Let's try to just not apply forward velocity if blocked, allowing rotation to fix it next frame.
+			velocity = Vector3.ZERO
+			animation_player.play("idle")
+			
+	else:
+		# Turning in place
+		velocity = Vector3.ZERO
+		animation_player.play("walk")
 
 
 func _rotate_towards(direction: Vector3, delta: float) -> bool:
-	var flat_direction = Vector3(direction.x, 0, direction.z).normalized()
-	if flat_direction.is_zero_approx():
+	var flat_dir = Vector3(direction.x, 0, direction.z).normalized()
+	if flat_dir.is_zero_approx():
 		return true
 
-	var target_basis = Basis.looking_at(flat_direction)
-	var new_basis = transform.basis.slerp(target_basis, RotationSpeed * delta)
-	transform.basis = new_basis
-
-	var new_forward = -new_basis.z
-	var dot_product = new_forward.dot(flat_direction)
+	var forward = -global_transform.basis.z
+	var angle = forward.angle_to(flat_dir)
 	
-	# Widen the angle to about 18 degrees to prevent choppy stops
-	return dot_product > 0.95
+	# Rotate
+	var target_basis = Basis.looking_at(flat_dir)
+	transform.basis = transform.basis.slerp(target_basis, RotationSpeed * delta)
+	
+	# Check if we are facing 'enough'
+	return angle < deg_to_rad(5.0)
 
 
 func can_see_player(check_fov: bool = true) -> bool:
 	var space_state = get_world_3d().direct_space_state
-	var direction_to_player = (player.global_position - global_position).normalized()
+	var dir_to_player = global_position.direction_to(player.global_position)
+	var dist_to_player = global_position.distance_to(player.global_position)
 	
-	if direction_to_player.is_zero_approx():
+	# Proximity Sensing: If very close, we detect them regardless of FOV (hearing/sensing)
+	if dist_to_player < 2.5: # 2.5 meters proximity sense
+		check_fov = false
+	
+	if dir_to_player.is_zero_approx():
 		return true
 
 	if check_fov:
-		var forward_vector = -transform.basis.z
-		var angle_to_player = rad_to_deg(forward_vector.angle_to(direction_to_player))
-		if abs(angle_to_player) > FieldOfView / 2:
+		var forward = -global_transform.basis.z
+		var angle = rad_to_deg(forward.angle_to(dir_to_player))
+		if angle > FieldOfView / 2.0:
 			return false
 		
-	var query = PhysicsRayQueryParameters3D.create(global_position, player.global_position, 1, [self])
+	var query = PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.5, 0), player.global_position + Vector3(0, 1.0, 0), 1, [self])
 	var result = space_state.intersect_ray(query)
 	
 	return result.is_empty() or result.collider == player
@@ -225,9 +274,11 @@ func _get_random_point_in_radius(min_radius: float, max_radius: float) -> Vector
 
 func deal_damage_to_player():
 	if global_position.distance_to(player.global_position) <= AttackReach + 0.5:
-		player.take_damage(25)
-
-# --- Signal Connections ---
+		# Check angle again to be fair
+		var dir = global_position.direction_to(player.global_position)
+		var fwd = -global_transform.basis.z
+		if fwd.dot(dir) > 0.5:
+			player.take_damage(25)
 
 func _on_navigation_agent_3d_target_reached() -> void:
 	if state == State.WANDERING:
